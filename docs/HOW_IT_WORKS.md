@@ -47,7 +47,8 @@ Each register is written in binary with a comment for each bit field:
   //                      xx - Default filter
 ```
 
-The settings:
+The IMU is powered from a GPIO pin, so we turn that pin on first and check the chip ID (`WHO_AM_I` must read
+`0x6A`). The settings:
 - Accelerometer: ±8 g at 416 Hz. The high rate is only for the double-tap detection.
 - Gyroscope: ±2000 °/s at 52 Hz, in low-power mode.
 - FIFO: stores samples at 52 Hz and raises INT1 when 52 samples (1 s) are waiting.
@@ -71,10 +72,10 @@ Every second, we look at the last 4 s (208 samples). For both the accelerometer 
 2. **RMS.** How strong the motion is. A still wrist is about 0.01 g. A seizure-like shake is about 1–2.5 g and
    400–850 °/s.
 3. **RMS of the newest second.** Checks that the wrist is moving right now.
-4. **FFT.** Splits the motion into frequencies in 0.2 Hz bins (52 / 256). We apply a Hann window first and add
+4. **FFT.** Splits the motion into frequencies from 0 to 26 Hz in 0.2 Hz bins (52 / 256). We apply a Hann window first and add
    up the x, y and z results.
 5. **Dominant frequency.** The biggest bin between 0.6 and 15 Hz.
-6. **Rhythm.** How much of the motion is at that frequency or twice it. Jerky shaking isn't a pure sine wave,
+6. **Rhythm.** How much of the motion is at that frequency (±0.4 Hz) or twice it. Jerky shaking isn't a pure sine wave,
    so part of it shows up at twice the frequency (the second harmonic). Regular shaking scores 0.5–0.9. Slow
    everyday movements can also look regular, but they fail the 2–8 Hz test.
 
@@ -119,7 +120,8 @@ patterns (like the long green "cancelled") that go back to the background when d
 - **Live:** features every second
 - **Command:** the phone writes `cancel`, `ack`, `test` or `status`
 
-If an alert happens with no phone connected, it is sent when a phone subscribes.
+There is also the standard Battery Service. If an alert happens with no phone connected, it is sent when a
+phone subscribes.
 
 **Commands.** `parseCommand()` turns text into a command. The phone and USB serial use the same words.
 

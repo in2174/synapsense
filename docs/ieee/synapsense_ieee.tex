@@ -28,7 +28,7 @@
 
 \begin{abstract}
 SynapSense is a watch that detects tonic--clonic seizures and alerts a phone over Bluetooth Low Energy (BLE).
-It did not alert during normal wear, and it alerted 18\,s into a simulated seizure.
+Its rule-based classifier did not alert during normal wear, and it alerted 18\,s into a simulated seizure.
 \end{abstract}
 
 \section{What It Detects}
@@ -47,7 +47,7 @@ after 30\,s.
 
 \section{Detection Algorithm}
 We first high-pass filter the data at 0.5\,Hz to remove gravity. Every second, we take the last 4\,s and run
-a 256-point FFT on each axis. For the accelerometer ($a$) and gyroscope ($\omega$), we get the RMS, the dominant
+a 256-point FFT on each axis and add the three spectra together. For the accelerometer ($a$) and gyroscope ($\omega$), we get the RMS, the dominant
 frequency $f$, and the rhythm $\rho$, which is how much of the 0.6--15\,Hz motion is at the peak or twice it.
 A window is a \emph{candidate} when
 \begin{equation}
@@ -76,14 +76,14 @@ ENDED is sent after 15\,s without shaking, using looser thresholds (hysteresis) 
 recording replayed through the detector, shaded at pre-alert and alert.}
 \label{fig:main}
 \end{figure}
-All the tests have to pass at once. Walking (1--1.5\,Hz) fails the frequency test, brushing teeth and
+All the tests have to pass at once. Walking and running (1--1.5\,Hz) fail the frequency test, brushing teeth and
 clapping fail the rotation or rhythm test, and short bursts like waving fail the 8-of-10 test. A double-tap
 cancels a pre-alert only if the wrist is still, because seizure jerks can look like taps and a seizure should never cancel its own alert. If nobody
 cancels, the alert is sent. Device faults (IMU failure, FIFO overrun, clipping, low battery) go to a separate
 Status channel.
 
 \section{Using the Device}
-Wear it snug and charge it over USB-C (about 2\,h). In nRF Connect, subscribe to Alert and Status (as text)
+Wear it snug and charge it over USB-C (about 2\,h). In nRF Connect, open service \texttt{7A3E0001-\ldots}, subscribe to Alert and Status (as text)
 and write \texttt{test}, \texttt{cancel}, \texttt{ack} or \texttt{status} to Command. Table~\ref{tab:led} shows
 the LED signals.
 
@@ -111,8 +111,8 @@ Purple double blink & sensor fault\\
 We ran a real wrist recording through the detector on a PC and got the same results as the board
 (Fig.~\ref{fig:main}c). 3.5\,min of normal wear gave no candidates. A 48\,s shake at 4--6\,Hz gave a pre-alert
 at 8\,s and one alert (94\%) at 18\,s. In a live test with the phone, we got the pre-alert at 7\,s and the alert
-at 17\,s. Our thresholds come from simulated shaking, not real seizures, and hard rhythmic activity can cause a
-pre-alert.
+at 17\,s. Our thresholds come from simulated shaking, not real seizures, hard rhythmic activity can cause a
+pre-alert, and only a connected phone gets alerts.
 
 \begin{thebibliography}{5}
 \bibitem{cdc} CDC, ``Types of seizures,'' May 2024. [Online].
